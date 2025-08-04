@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add Expense - Monthly Expense Tracker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      font-family: 'Times New Roman', serif;
+      background-color: #f3f4f6;
+      overflow: hidden;
+    }
+    header {
+      background-color: #008080;
+      color: white;
+      padding: 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      height: 80px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .header-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+    footer.footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: black;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      z-index: 1000;
+    }
+    footer.footer img {
+      height: 40px;
+      width: auto;
+      vertical-align: middle;
+      margin-left: 10px;
+    }
+    aside.sidebar {
+      background-color:white;
+      color: white;
+      width: 250px;
+      padding-top: 60px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+    aside.sidebar ul {
+      list-style: none;
+    }
+    aside.sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: black;
+      text-decoration: none;
+      padding: 15px 20px;
+      font-size: 18px;
+      transition: background-color 0.3s ease;
+      border-left: 4px solid transparent;
+    }
+    aside.sidebar ul li a:hover,
+    aside.sidebar ul li a.active {
+      background-color: #b9c4c8;
+      border-left: 4px solid white;
+    }
+    .content {
+      position: fixed;
+      left: 250px;
+      top: 80px;
+      bottom: 70px;
+      right: 0;
+      padding: 30px;
+      overflow-y: auto;
+      display: flex;
+      justify-content: center;
+      align-items: start;
+    }
+    .add-expense-form {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      width: 100%;
+    }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .form-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      padding: 15px;
+      width: 100%;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover { background-color: #0056b3; }
+    .cancel-button { background-color: #6c757d; }
+    .cancel-button:hover { background-color: #5a6268; }
+.header-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  position: relative;
+}
+
+.header-container h1 {
+  flex-grow: 1;
+  text-align: center;
+  margin: 0;
+}
+
+.header-logo {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+   height: 60px;
+  width: auto;
+  object-fit: contain;
+}
+</style>
+</head>
+<body>
+  <header>
+  <div class="header-container">
+    <h1>Monthly Expense Tracker</h1>
+    <img src="tera-logo.png" alt="Logo" class="header-logo" />
+  </div>
+</header>
+
+<aside class="sidebar">
+  <ul>
+    <li><a href="index.html"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+    <li><a href="add-expense.html" class="active"><i class="fas fa-plus-circle"></i>Add Expense</a></li>
+    <li><a href="view-expense-list.html"><i class="fas fa-list"></i>View Expense List</a></li>
+	<li><a href="view-budget.html"><i class="fas fa-list"></i>View Budget</a></li>
+    <li><a href="#" onclick="logout()" style="cursor: pointer;"><i class="fas fa-sign-out-alt"></i>Logout</a></li>
+  </ul>
+</aside>
+
+<div class="content">
+  <form class="add-expense-form" id="expenseForm">
+    <h2 style="text-align:center">Add Expense</h2>
+
+    <div class="form-group">
+      <label for="attachment_path">Upload Attachment (JPG/PNG/PDF)</label>
+      <input type="file" id="attachment_path" name="attachment_path" accept=".jpg,.jpeg,.png,.pdf" />
+      <div id="previewContainer" style="margin-top: 10px;"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="amount">Amount</label>
+      <input type="number" id="amount" name="amount" required />
+    </div>
+
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select id="category" name="category" required>
+        <option value="" disabled selected>-- Select Category --</option>
+        <option value="Food">Food</option>
+        <option value="Hardware">Hardware</option>
+        <option value="Internet Bill">Internet Bill</option>
+        <option value="Helpdesk Recharge">Helpdesk Recharge</option>
+        <option value="Utility">Utility</option>
+        <option value="BESCOM">BESCOM</option>
+        <option value="Stationary">Stationary</option>
+        <option value="Consumables">Consumables</option>
+        <option value="Recurring">Recurring</option>
+        <option value="Others">Others</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="merchant">Merchant</label>
+      <input type="text" id="merchant" name="merchant" />
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <input type="text" id="description" name="description" />
+    </div>
+
+    <div class="form-group">
+      <label for="payment-type">Payment Type</label>
+      <select id="payment-type" name="payment_type" required>
+        <option value="" disabled selected>-- Select Payment Type --</option>
+        <option value="Cash">Cash</option>
+        <option value="Credit Card">Credit Card</option>
+        <option value="Debit Card">Debit Card</option>
+        <option value="Online">Online</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="paymentMadeBy">Payment Made By</label>
+      <input type="hidden" id="customPayer" name="custom_payer" />
+      <select id="payer" name="payer" required>
+        <option value="" disabled selected>-- Select Person --</option>
+        <option value="Mujahid">Mujahid</option>
+        <option value="Bharath">Bharath</option>
+        <option value="Prashanth">Prashanth</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="date">Date</label>
+      <input type="date" id="date" name="date" required />
+    </div>
+
+    <div id="statusMessage" style="margin-top: 10px; font-weight: bold;"></div>
+
+    <div class="form-group form-buttons">
+      <button type="submit">Add Expense</button>
+      <button type="button" class="cancel-button" onclick="window.location.href='add-expense.html'">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<footer class="footer">
+  <p>&copy; 2025 Monthly Expense Tracker. All Rights Reserved. 
+  </p>
+</footer>
+
+<script>
+function logout() {
+  sessionStorage.clear();
+  window.location.href = "login.html";
+}
+
+document.getElementById('attachment_path').addEventListener('change', function () {
+  const previewContainer = document.getElementById('previewContainer');
+  previewContainer.innerHTML = '';
+  const file = this.files[0];
+
+  if (file) {
+    const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+    if (!allowedTypes.includes(file.type)) {
+      alert("Only JPG, PNG, or PDF files are allowed.");
+      this.value = ''; // clear file
+      return;
+    }
+
+    if (file.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      img.style.maxWidth = '100%';
+      img.style.maxHeight = '200px';
+      previewContainer.appendChild(img);
+    } else {
+      const note = document.createElement('p');
+      note.textContent = `PDF File: ${file.name}`;
+      previewContainer.appendChild(note);
+    }
+  }
+});
+
+document.getElementById('expenseForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const form = e.target;
+  const formData = new FormData(form);
+
+  const payer = document.getElementById('payer').value;
+  if (payer === 'Other') {
+    const customPayer = prompt("Enter payer name:");
+    if (!customPayer) {
+      alert("Payer name is required.");
+      return;
+    }
+    formData.set('custom_payer', customPayer);
+  }
+
+  fetch('./add-expense.php', {
+    method: 'POST',
+    body: formData
+  })
+  .then(res => res.json())
+  .then(data => {
+    const status = document.getElementById('statusMessage');
+    if (data.status === 'success') {
+      status.textContent = data.message;
+      status.style.color = 'green';
+      form.reset();
+      document.getElementById('previewContainer').innerHTML = '';
+      setTimeout(() => {
+        window.location.href = 'view-expense-list.html';
+      }, 1000);
+    } else {
+      status.textContent = data.message || 'Failed to add expense.';
+      status.style.color = 'red';
+    }
+  })
+  .catch(error => {
+    console.error("Error:", error);
+    const status = document.getElementById('statusMessage');
+    status.textContent = '❌ Server error.';
+    status.style.color = 'red';
+  });
+});
+</script>
+</body>
+</html>

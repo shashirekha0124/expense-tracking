@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Monthly Expense Tracker</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <style>
+    html, body {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .login-container {
+      max-width: 400px;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    }
+     header {
+      background-color: #008080;
+      color: white;
+      padding: 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      height: 80px;
+    }
+
+    .header-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    .footer {
+      background: black;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .footer img {
+      height: 40px;
+      width: auto;
+    }
+    .input-group-text {
+      cursor: pointer;
+    }
+.header-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  position: relative;
+}
+
+.header-container h1 {
+  flex-grow: 1;
+  text-align: center;
+  margin: 0;
+}
+
+.header-logo {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+   height: 60px;
+  width: auto;
+  object-fit: contain;
+}
+
+
+  </style>
+</head>
+<body>
+  <header>
+  <div class="header-container">
+    <h1>Monthly Expense Tracker</h1>
+    <img src="tera-logo.png" alt="Logo" class="header-logo" />
+  </div>
+</header>
+
+  <div class="content">
+    <div class="login-container">
+      <h2 class="text-center">Login</h2>
+      <form id="loginForm">
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input type="text" id="username" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <div class="input-group">
+            <input type="password" id="password" class="form-control" required>
+            <span class="input-group-text" onclick="togglePassword()">
+              <i id="toggleIcon" class="bi bi-eye-slash"></i>
+            </span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary w-100" onclick="validateLogin()">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>&copy; 2025 Monthly Expense Tracker. All Rights Reserved.</p>
+  </div>
+
+  <script>
+    function togglePassword() {
+      const passwordInput = document.getElementById("password");
+      const toggleIcon = document.getElementById("toggleIcon");
+      const isPassword = passwordInput.type === "password";
+
+      passwordInput.type = isPassword ? "text" : "password";
+      toggleIcon.className = isPassword ? "bi bi-eye" : "bi bi-eye-slash";
+    }
+
+    function validateLogin() {
+      // Hardcoded users and roles
+      const users = [
+        { username: "admin", password: "Dvgcity@123", role: "admin" },
+        { username: "user1", password: "User@123", role: "user" },
+        { username: "mujahid", password: "Mujahid@123", role: "user" }
+      ];
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      const matchedUser = users.find(user => user.username === username && user.password === password);
+
+      if (matchedUser) {
+        sessionStorage.setItem("loggedIn", "true");
+        sessionStorage.setItem("role", matchedUser.role);
+        sessionStorage.setItem("username", matchedUser.username);
+        alert("Login successful!");
+        window.location.href = "index.html";
+      } else {
+        alert("Invalid username or password. Try again.");
+      }
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
